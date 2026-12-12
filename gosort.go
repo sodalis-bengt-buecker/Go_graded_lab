@@ -6,8 +6,12 @@
 // - Mistral Vibe Fast (used for Go Routine explanation, https://chat.mistral.ai/work/11ca965e-8a74-427f-b295-ff2173424b1c)
 
 package main
+
 import (
+	"fmt"
 	"math"
+	"strconv"
+	"strings"
 	"sync"
 )
 
@@ -39,7 +43,7 @@ func SplitChunks(nums []int, k int) [][]int {
 
 	chunks := make([][]int, k)
 	start := 0
-	
+
 	for i := 0; i < k; i++ {
 		end := start + size
 		if i < rest {
@@ -48,7 +52,7 @@ func SplitChunks(nums []int, k int) [][]int {
 		chunks[i] = nums[start:end]
 		start = end
 	}
-	
+
 	return chunks
 }
 
@@ -75,10 +79,12 @@ func MergeTwo(a, b []int) []int {
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
 // My first idea was to merge the chunks one by one:
-//       result := []int{}
-//       for _, c := range chunks {
-//           result = MergeTwo(result, c)
-//       }
+//
+//	result := []int{}
+//	for _, c := range chunks {
+//	    result = MergeTwo(result, c)
+//	}
+//
 // Copilot pointed out that merging in pairs repeatedly is more efficient than merging one by one.
 func MergeAll(chunks [][]int) []int {
 	if len(chunks) == 0 {
@@ -132,6 +138,19 @@ func ConcurrentSort(nums []int) []int {
 // ParseNumbers reads one integer per line from text. Blank lines are
 // skipped. An invalid line returns an error that names its line number. (grade 10)
 func ParseNumbers(text string) ([]int, error) {
-	// TODO
-	return nil, nil
+	nums := []int{}
+	lines := strings.Split(text, "\n")
+
+	for i, line := range lines {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		num, err := strconv.Atoi(line)
+		if err != nil {
+			return nil, fmt.Errorf("invalid number on line %d: %v", i+1, err)
+		}
+		nums = append(nums, num)
+	}
+	return nums, nil
 }
