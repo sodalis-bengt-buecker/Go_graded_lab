@@ -118,9 +118,15 @@ func SortChunks(chunks [][]int, sortFn func([]int)) {
 // ConcurrentSort returns a new sorted slice with the numbers from nums,
 // using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
 // nums itself must not change.                                        (grade 9)
+// GitHub Copilot: Copy nums first because chunks are sub-slices that share memory with it
 func ConcurrentSort(nums []int) []int {
-	// TODO
-	return nil
+	work := make([]int, len(nums))
+	copy(work, nums)
+
+	k := ChunkCount(len(work))
+	chunks := SplitChunks(work, k)
+	SortChunks(chunks, SortChunk)
+	return MergeAll(chunks)
 }
 
 // ParseNumbers reads one integer per line from text. Blank lines are
