@@ -1,7 +1,8 @@
 // Bengt Bucker 260ADM047
 // Resources used:
 // - https://go.dev/doc/ (used for everything)
-// - GitHub Copilot in VS Code (used for autocompletion and commit messages)
+// - GitHub Copilot in VS Code (used for autocompletion and commit messages, no chat)
+// - GitHub Copilot in VS Code (used for code reviews, marked below, no chat)
 
 package main
 import "math"
@@ -69,9 +70,30 @@ func MergeTwo(a, b []int) []int {
 }
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
+// My first idea was to merge the chunks one by one:
+//       result := []int{}
+//       for _, c := range chunks {
+//           result = MergeTwo(result, c)
+//       }
+// Copilot pointed out that merging in pairs repeatedly is more efficient than merging one by one.
 func MergeAll(chunks [][]int) []int {
-	// TODO
-	return nil
+	if len(chunks) == 0 {
+		return []int{}
+	}
+
+	for len(chunks) > 1 {
+		next := make([][]int, 0, (len(chunks)+1)/2)
+
+		for i := 0; i < len(chunks); i += 2 {
+			if i+1 < len(chunks) {
+				next = append(next, MergeTwo(chunks[i], chunks[i+1]))
+			} else {
+				next = append(next, chunks[i])
+			}
+		}
+		chunks = next
+	}
+	return MergeTwo(chunks[0], nil)
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
